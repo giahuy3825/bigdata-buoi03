@@ -5,6 +5,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: buoi03-ci
+  cancel-in-progress: true
+
 jobs:
   run-cluster-bt01-bt15:
     runs-on: ubuntu-latest

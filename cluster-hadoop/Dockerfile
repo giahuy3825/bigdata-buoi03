@@ -29,18 +29,15 @@ RUN useradd -m -s /bin/bash hadoopuser \
     && echo "hadoopuser ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/hadoopuser \
     && chmod 0440 /etc/sudoers.d/hadoopuser
 
-# Download and install Apache Hadoop 3.3.6
-RUN wget -q https://archive.apache.org/dist/hadoop/common/hadoop-3.3.6/hadoop-3.3.6.tar.gz -O /tmp/hadoop-3.3.6.tar.gz \
+# Download and install Apache Hadoop 3.3.6 from fast CDN mirror
+RUN curl -fSL https://dlcdn.apache.org/hadoop/common/hadoop-3.3.6/hadoop-3.3.6.tar.gz -o /tmp/hadoop-3.3.6.tar.gz \
     && tar -xzf /tmp/hadoop-3.3.6.tar.gz -C /usr/local/ \
     && mv /usr/local/hadoop-3.3.6 /usr/local/hadoop \
     && rm -f /tmp/hadoop-3.3.6.tar.gz \
     && mkdir -p /usr/local/hadoop/data/nameNode /usr/local/hadoop/data/dataNode /usr/local/hadoop/logs
 
-# Download and install Apache Spark 3.5.3 (bin-hadoop3)
-RUN wget -q https://archive.apache.org/dist/spark/spark-3.5.3/spark-3.5.3-bin-hadoop3.tgz -O /tmp/spark-3.5.3.tgz \
-    && tar -xzf /tmp/spark-3.5.3.tgz -C /home/hadoopuser/ \
-    && mv /home/hadoopuser/spark-3.5.3-bin-hadoop3 /home/hadoopuser/spark-3.5.3 \
-    && rm -f /tmp/spark-3.5.3.tgz
+# Copy Apache Spark 3.5.3 directly from official Docker image (avoids slow archive.apache.org)
+COPY --from=apache/spark:3.5.3 /opt/spark /home/hadoopuser/spark-3.5.3
 
 # Copy Hadoop configuration files
 COPY config/core-site.xml /usr/local/hadoop/etc/hadoop/core-site.xml
@@ -53,7 +50,7 @@ COPY config/workers /usr/local/hadoop/etc/hadoop/workers
 RUN echo 'export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64' >> /usr/local/hadoop/etc/hadoop/hadoop-env.sh
 
 # Configure Spark env defaults for workers
-RUN cp /home/hadoopuser/spark-3.5.3/conf/spark-env.sh.template /home/hadoopuser/spark-3.5.3/conf/spark-env.sh \
+RUN ([ -f /home/hadoopuser/spark-3.5.3/conf/spark-env.sh.template ] && cp /home/hadoopuser/spark-3.5.3/conf/spark-env.sh.template /home/hadoopuser/spark-3.5.3/conf/spark-env.sh || touch /home/hadoopuser/spark-3.5.3/conf/spark-env.sh) \
     && printf 'export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64\nexport HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop\nexport PYSPARK_PYTHON=python3\nexport SPARK_WORKER_CORES=2\nexport SPARK_WORKER_MEMORY=1536m\n' >> /home/hadoopuser/spark-3.5.3/conf/spark-env.sh
 
 # System-wide environment variables
