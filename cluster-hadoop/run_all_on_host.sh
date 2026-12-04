@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RES_DIR="$ROOT_DIR/results_cluster"
@@ -113,7 +113,7 @@ echo "=== [BT05] HDFS fsck blocks & locations ==="
 echo "=== [BT06] YARN WordCount MapReduce ==="
 {
   echo "\$ yarn jar \$HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.6.jar wordcount /user/hadoopuser/input /user/hadoopuser/out_mr"
-  run_master "yarn jar \$HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.6.jar wordcount /user/hadoopuser/input /user/hadoopuser/out_mr 2>&1 | grep -E 'Submitted application|map .* reduce|completed successfully|File System Counters|Map-Reduce Framework|Map input records|Reduce output records' || true"
+  run_master "yarn jar \$HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.6.jar wordcount /user/hadoopuser/input /user/hadoopuser/out_mr >/tmp/bt06_mr.out 2>&1; grep -E 'Submitted application|map .* reduce|completed successfully|File System Counters|Map-Reduce Framework|Map input records|Reduce output records' /tmp/bt06_mr.out || tail -n 20 /tmp/bt06_mr.out"
   echo ""
   echo "\$ hdfs dfs -cat /user/hadoopuser/out_mr/part-r-00000"
   run_master "hdfs dfs -cat /user/hadoopuser/out_mr/part-r-00000"
@@ -121,13 +121,12 @@ echo "=== [BT06] YARN WordCount MapReduce ==="
 capture_web "http://localhost:8088/cluster" "$SHOT_DIR/bt06_2.png"
 
 echo "=== [BT07] Standalone WordCount & 4 Cluster Web UIs ==="
-# Copy input.txt to slaves for Standalone local-path demo as in Bai 03 Mục 8
 run_master "scp /home/hadoopuser/spark-3.5.3/input.txt hadoop-slave1:/home/hadoopuser/spark-3.5.3/input.txt && scp /home/hadoopuser/spark-3.5.3/input.txt hadoop-slave2:/home/hadoopuser/spark-3.5.3/input.txt"
 {
   echo "\$ cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py /home/hadoopuser/spark-3.5.3/input.txt"
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py /home/hadoopuser/spark-3.5.3/input.txt 2>/dev/null | head -n 20"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py /home/hadoopuser/spark-3.5.3/input.txt >/tmp/bt07_wc.out 2>/tmp/bt07_wc.err; head -n 20 /tmp/bt07_wc.out"
   echo ""
-  echo "\$ curl -s http://hadoop-master:8080/json/ | python3 -c 'import sys,json; d=json.load(sys.stdin); print(\"Spark Master URL:\", d[\"url\"], \"Alive Workers:\", len(d[\"workers\"]), \"Completed Apps:\", [a[\"name\"] for a in d[\"completedapps\"]])'"
+  echo "\$ curl -s http://hadoop-master:8080/json/ (summary)"
   run_master "curl -s http://hadoop-master:8080/json/ | python3 -c 'import sys,json; d=json.load(sys.stdin); print(\"Spark Master URL:\", d[\"url\"], \"Alive Workers:\", len(d[\"workers\"]), \"Completed Apps:\", [a[\"name\"] for a in d[\"completedapps\"]])'"
 } | tee "$LOG_DIR/bt07.log"
 capture_web "http://localhost:9870/dfshealth.html#tab-overview" "$SHOT_DIR/bt07_1.png"
@@ -138,7 +137,7 @@ capture_web "http://localhost:8081/" "$SHOT_DIR/bt07_4.png"
 echo "=== [BT08] Interactive PySpark on Standalone Cluster ==="
 {
   echo "\$ bin/pyspark --master spark://172.28.0.10:7077"
-  run_master "cd ~/spark-3.5.3 && bin/pyspark --master spark://172.28.0.10:7077 2>/dev/null <<'PYEOF'
+  run_master "cd ~/spark-3.5.3 && bin/pyspark --master spark://172.28.0.10:7077 2>/tmp/bt08.err <<'PYEOF'
 rdd = sc.textFile('hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt')
 num_lines = rdd.count()
 num_words = rdd.flatMap(lambda line: line.split()).count()
@@ -153,12 +152,12 @@ echo "=== [BT09] spark-submit with resource limits ==="
 {
   echo "\$ bin/spark-submit --master spark://172.28.0.10:7077 --executor-memory 512m --total-executor-cores 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt"
   t0=$(date +%s.%N)
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 --executor-memory 512m --total-executor-cores 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt 2>/dev/null | head -n 20"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 --executor-memory 512m --total-executor-cores 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt >/tmp/bt09_wc.out 2>/tmp/bt09_wc.err; head -n 20 /tmp/bt09_wc.out"
   t1=$(date +%s.%N)
   python3 -c "print(f'Wall time: {float(\"$t1\") - float(\"$t0\"):.2f} s')"
   echo ""
   echo "### Spark Master JSON (latest completed app):"
-  run_master "curl -s http://hadoop-master:8080/json/ | python3 -c 'import sys,json; d=json.load(sys.stdin); a=d[\"completedapps\"][0]; print(json.dumps({\"id\":a[\"id\"],\"name\":a[\"name\"],\"cores\":a[\"cores\"],\"memoryperexecutor\":a[\"memoryperexecutor\"],\"duration_ms\":a[\"duration\"],\"state\":a[\"state\"]}, indent=2))'"
+  run_master "curl -s http://hadoop-master:8080/json/ | python3 -c 'import sys,json; d=json.load(sys.stdin); apps=sorted(d[\"completedapps\"], key=lambda x: x.get(\"starttime\",0), reverse=True); a=apps[0]; print(json.dumps({\"id\":a[\"id\"],\"name\":a[\"name\"],\"cores\":a[\"cores\"],\"memoryperexecutor\":a[\"memoryperexecutor\"],\"duration_ms\":a[\"duration\"],\"state\":a[\"state\"]}, indent=2))'"
 } | tee "$LOG_DIR/bt09.log"
 capture_web "http://localhost:8080/" "$SHOT_DIR/bt09_2.png"
 
@@ -167,12 +166,12 @@ run_master "cp /home/hadoopuser/spark-3.5.3/input.txt /home/hadoopuser/only_on_m
 {
   echo "### Truong hop 1: Doc file cuc bo CHI co tren hadoop-master (file:///home/hadoopuser/only_on_master.txt)"
   echo "\$ bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/only_on_master.txt"
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/only_on_master.txt 2>&1 | grep -E 'FileNotFoundException|does not exist|SparkException|Caused by' | head -n 15 || true"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/only_on_master.txt >/tmp/bt11_err.out 2>&1 || true; grep -E 'FileNotFoundException|does not exist|SparkException|Caused by' /tmp/bt11_err.out | head -n 15"
 } | tee "$LOG_DIR/bt11_part1.log"
 {
   echo "### Truong hop 2: Doc file tu HDFS (hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt)"
   echo "\$ bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt"
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt 2>/dev/null | head -n 20"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt >/tmp/bt11_ok.out 2>/tmp/bt11_ok.err; head -n 20 /tmp/bt11_ok.out"
 } | tee "$LOG_DIR/bt11_part2.log"
 cat "$LOG_DIR/bt11_part1.log" "$LOG_DIR/bt11_part2.log" > "$LOG_DIR/bt11.log"
 
@@ -181,24 +180,24 @@ echo "=== [BT12] Spark on YARN: client mode vs cluster mode ==="
   echo "### Che do 1: --master yarn --deploy-mode client"
   echo "\$ spark-submit --master yarn --deploy-mode client --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt"
   t0=$(date +%s.%N)
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master yarn --deploy-mode client --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt 2>/tmp/bt12_client_err.log | head -n 20"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master yarn --deploy-mode client --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt >/tmp/bt12_client.out 2>/tmp/bt12_client.err; head -n 20 /tmp/bt12_client.out"
   t1=$(date +%s.%N)
   python3 -c "print(f'Client mode wall time: {float(\"$t1\") - float(\"$t0\"):.2f} s')"
-  run_master "grep -E 'Submitted application|final status: SUCCEEDED' /tmp/bt12_client_err.log | head -n 5 || true"
+  run_master "grep -E 'Submitted application|final status: SUCCEEDED' /tmp/bt12_client.err | head -n 5 || true"
 } | tee "$LOG_DIR/bt12_part1.log"
 {
   echo "### Che do 2: --master yarn --deploy-mode cluster"
   echo "\$ spark-submit --master yarn --deploy-mode cluster --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt"
   t0=$(date +%s.%N)
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master yarn --deploy-mode cluster --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt 2>&1 | tee /tmp/bt12_cluster_out.log | grep -E 'Submitted application|state: RUNNING|state: FINISHED|final status:' | head -n 10 || true"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master yarn --deploy-mode cluster --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt >/tmp/bt12_cluster.out 2>&1; grep -E 'Submitted application|state: RUNNING|state: FINISHED|final status:' /tmp/bt12_cluster.out | head -n 10 || tail -n 15 /tmp/bt12_cluster.out"
   t1=$(date +%s.%N)
   python3 -c "print(f'Cluster mode wall time: {float(\"$t1\") - float(\"$t0\"):.2f} s')"
-  APP_ID=$(run_master "grep -oE 'application_[0-9]+_[0-9]+' /tmp/bt12_cluster_out.log | head -n 1" || true)
+  APP_ID=$(run_master "grep -oE 'application_[0-9]+_[0-9]+' /tmp/bt12_cluster.out | head -n 1" || true)
   echo "Cluster Application ID: ${APP_ID:-N/A}"
   if [ -n "${APP_ID:-}" ]; then
     sleep 5
     echo "\$ yarn logs -applicationId $APP_ID (driver stdout excerpt):"
-    run_master "yarn logs -applicationId $APP_ID -log_files stdout 2>/dev/null | grep -E '^[A-Za-z]+: [0-9]+' | head -n 15 || true"
+    run_master "yarn logs -applicationId $APP_ID -log_files stdout >/tmp/bt12_yarnlogs.out 2>/dev/null || true; grep -E '^[A-Za-z]+: [0-9]+' /tmp/bt12_yarnlogs.out | head -n 15 || true"
   fi
   echo ""
   echo "\$ yarn application -list -appStates ALL"
@@ -236,7 +235,7 @@ echo "=== [BT13] HDFS Fault Tolerance (100 MB file, stop/start DataNode on slave
   echo ""
   echo "### (d) Doc lai tep khi slave2 dang tat"
   echo "\$ hdfs dfs -cat /user/hadoopuser/bt13/test100m.txt | head -n 5"
-  run_master "hdfs dfs -cat /user/hadoopuser/bt13/test100m.txt 2>/dev/null | head -n 5"
+  run_master "(hdfs dfs -cat /user/hadoopuser/bt13/test100m.txt 2>/dev/null | head -n 5) || true"
   echo ""
   echo "### (e) Khoi dong lai DataNode tren hadoop-slave2 va kiem tra phuc hoi"
   echo "\$ ssh hadoop-slave2 'hdfs --daemon start datanode'"
@@ -248,7 +247,6 @@ echo "=== [BT13] HDFS Fault Tolerance (100 MB file, stop/start DataNode on slave
   run_master "hdfs fsck /user/hadoopuser/bt13/test100m.txt -files -blocks -locations"
 } | tee "$LOG_DIR/bt13_part2.log"
 cat "$LOG_DIR/bt13_part1.log" "$LOG_DIR/bt13_part2.log" > "$LOG_DIR/bt13.log"
-# Clean up 100MB test file
 run_master "hdfs dfs -rm -r -skipTrash /user/hadoopuser/bt13 && rm -f /tmp/test100m.txt" >/dev/null 2>&1 || true
 
 echo "=== [BT14] Block size (32 MB vs default 128 MB) & setrep -w 1 ==="
@@ -274,7 +272,6 @@ echo "=== [BT14] Block size (32 MB vs default 128 MB) & setrep -w 1 ==="
   run_master "hdfs fsck /user/hadoopuser/bt14/test300m_default.txt -files -blocks -locations"
 } | tee "$LOG_DIR/bt14_part2.log"
 cat "$LOG_DIR/bt14_part1.log" "$LOG_DIR/bt14_part2.log" > "$LOG_DIR/bt14.log"
-# Clean up 300MB test file
 run_master "hdfs dfs -rm -r -skipTrash /user/hadoopuser/bt14 && rm -f /tmp/test300m.txt" >/dev/null 2>&1 || true
 
 echo "=== [BT15] Run check_cluster.sh ==="

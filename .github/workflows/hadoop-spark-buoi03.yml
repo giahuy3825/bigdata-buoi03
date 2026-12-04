@@ -9,6 +9,9 @@ concurrency:
   group: buoi03-ci
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   run-cluster-bt01-bt15:
     runs-on: ubuntu-latest
@@ -41,6 +44,7 @@ jobs:
           bash cluster-hadoop/run_all_on_host.sh
 
       - name: Render terminal screenshots from real logs
+        if: always()
         run: |
           python3 cluster-hadoop/render_terminal_screenshots.py
           ls -lh results_cluster/screenshots/
@@ -52,6 +56,17 @@ jobs:
           name: hadoop-spark-buoi03-results
           path: results_cluster/
           retention-days: 14
+
+      - name: Publish results_cluster to results branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan results
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add -f results_cluster/
+          git commit -m "CI results for Buoi 03 BT01-BT15"
+          git push -f origin results
 
       - name: Tear down Docker cluster
         if: always()
