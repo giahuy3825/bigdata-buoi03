@@ -1,0 +1,46 @@
+$ hdfs fsck /user/hadoopuser/input -files -blocks -locations
+FSCK started by hadoopuser (auth:SIMPLE) from /172.28.0.10 for path /user/hadoopuser/input at Fri Dec 04 09:40:49 GMT 2026
+
+/user/hadoopuser/input <dir>
+/user/hadoopuser/input/input.txt 359 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-621341326-172.28.0.10-1796377176565:blk_1073741825_1001 len=359 Live_repl=2  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK], DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	359 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 359 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 04 09:40:49 GMT 2026 in 4 milliseconds
+
+
+The filesystem under path '/user/hadoopuser/input' is HEALTHY

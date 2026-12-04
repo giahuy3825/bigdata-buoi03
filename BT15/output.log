@@ -1,0 +1,21 @@
+$ bash /home/hadoopuser/check_cluster.sh
++--------------------------------------------------+----------+
+| TEN KIEM TRA                                     | TRANG THAI |
++--------------------------------------------------+----------+
+| Ping hadoop-master                               | OK       |
+| Ping hadoop-slave1                               | OK       |
+| Ping hadoop-slave2                               | OK       |
+| JPS hadoop-master: NameNode                      | OK       |
+| JPS hadoop-master: SecondaryNameNode             | OK       |
+| JPS hadoop-master: ResourceManager               | OK       |
+| JPS hadoop-master: Master                        | OK       |
+| JPS hadoop-slave1: DataNode                      | OK       |
+| JPS hadoop-slave1: NodeManager                   | OK       |
+| JPS hadoop-slave1: Worker                        | OK       |
+| JPS hadoop-slave2: DataNode                      | OK       |
+| JPS hadoop-slave2: NodeManager                   | OK       |
+| JPS hadoop-slave2: Worker                        | OK       |
+| HTTP NameNode :9870 (code=200)                   | OK       |
+| HTTP ResourceManager :8088 (code=200)            | OK       |
+| HTTP Spark Master :8080 (code=200)               | OK       |
++--------------------------------------------------+----------+

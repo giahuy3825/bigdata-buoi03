@@ -1,0 +1,19 @@
+$ ssh hadoop-master jps
+369 SecondaryNameNode
+914 Master
+179 NameNode
+613 ResourceManager
+998 Jps
+
+$ ssh hadoop-slave1 jps
+260 Worker
+150 NodeManager
+345 Jps
+45 DataNode
+
+$ ssh hadoop-slave2 jps
+262 Worker
+152 NodeManager
+347 Jps
+45 DataNode
+
