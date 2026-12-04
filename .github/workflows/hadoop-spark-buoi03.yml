@@ -31,7 +31,8 @@ jobs:
 
       - name: Build and start 3-node Hadoop-YARN-Spark cluster
         run: |
-          docker compose -f cluster-hadoop/docker-compose.yml up -d --build
+          docker compose -f cluster-hadoop/docker-compose.yml build hadoop-master
+          docker compose -f cluster-hadoop/docker-compose.yml up -d --no-build
           sleep 5
           docker ps
 
