@@ -123,8 +123,8 @@ capture_web "http://localhost:8088/cluster" "$SHOT_DIR/bt06_2.png"
 echo "=== [BT07] Standalone WordCount & 4 Cluster Web UIs ==="
 run_master "scp /home/hadoopuser/spark-3.5.3/input.txt hadoop-slave1:/home/hadoopuser/spark-3.5.3/input.txt && scp /home/hadoopuser/spark-3.5.3/input.txt hadoop-slave2:/home/hadoopuser/spark-3.5.3/input.txt"
 {
-  echo "\$ cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py /home/hadoopuser/spark-3.5.3/input.txt"
-  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py /home/hadoopuser/spark-3.5.3/input.txt >/tmp/bt07_wc.out 2>/tmp/bt07_wc.err; head -n 20 /tmp/bt07_wc.out"
+  echo "\$ cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/spark-3.5.3/input.txt"
+  run_master "cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/spark-3.5.3/input.txt >/tmp/bt07_wc.out 2>/tmp/bt07_wc.err; head -n 20 /tmp/bt07_wc.out"
   echo ""
   echo "\$ curl -s http://hadoop-master:8080/json/ (summary)"
   run_master "curl -s http://hadoop-master:8080/json/ | python3 -c 'import sys,json; d=json.load(sys.stdin); print(\"Spark Master URL:\", d[\"url\"], \"Alive Workers:\", len(d[\"workers\"]), \"Completed Apps:\", [a[\"name\"] for a in d[\"completedapps\"]])'"
@@ -137,7 +137,7 @@ capture_web "http://localhost:8081/" "$SHOT_DIR/bt07_4.png"
 echo "=== [BT08] Interactive PySpark on Standalone Cluster ==="
 {
   echo "\$ bin/pyspark --master spark://172.28.0.10:7077"
-  run_master "cd ~/spark-3.5.3 && bin/pyspark --master spark://172.28.0.10:7077 2>/tmp/bt08.err <<'PYEOF'
+  run_master "cd ~/spark-3.5.3 && PYSPARK_DRIVER_PYTHON=python3 PYSPARK_DRIVER_PYTHON_OPTS='-i' bin/pyspark --master spark://172.28.0.10:7077 2>/tmp/bt08.err <<'PYEOF'
 rdd = sc.textFile('hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt')
 num_lines = rdd.count()
 num_words = rdd.flatMap(lambda line: line.split()).count()
@@ -222,6 +222,7 @@ echo "=== [BT13] HDFS Fault Tolerance (100 MB file, stop/start DataNode on slave
     sleep 5
     if run_master "hdfs dfsadmin -report 2>/dev/null | grep -q 'Live datanodes (1)'"; then
       echo "Phat hien sau $((i*5)) giay!"
+      sleep 12
       break
     fi
   done
