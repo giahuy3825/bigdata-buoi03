@@ -1,0 +1,64 @@
+services:
+  hadoop-master:
+    build: .
+    image: huit-hadoop-spark:3.3.6-3.5.3
+    container_name: hadoop-master
+    hostname: hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.28.0.10
+    extra_hosts:
+      - "hadoop-master:172.28.0.10"
+      - "hadoop-slave1:172.28.0.11"
+      - "hadoop-slave2:172.28.0.12"
+    ports:
+      - "9870:9870"
+      - "8088:8088"
+      - "8080:8080"
+      - "4040:4040"
+      - "7077:7077"
+      - "9000:9000"
+    volumes:
+      - ../results_cluster:/results
+      - ../BT15/check_cluster.sh:/home/hadoopuser/check_cluster.sh:ro
+
+  hadoop-slave1:
+    image: huit-hadoop-spark:3.3.6-3.5.3
+    container_name: hadoop-slave1
+    hostname: hadoop-slave1
+    depends_on:
+      - hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.28.0.11
+    extra_hosts:
+      - "hadoop-master:172.28.0.10"
+      - "hadoop-slave1:172.28.0.11"
+      - "hadoop-slave2:172.28.0.12"
+    ports:
+      - "8081:8081"
+      - "9864:9864"
+      - "8042:8042"
+
+  hadoop-slave2:
+    image: huit-hadoop-spark:3.3.6-3.5.3
+    container_name: hadoop-slave2
+    hostname: hadoop-slave2
+    depends_on:
+      - hadoop-master
+    networks:
+      hadoop-net:
+        ipv4_address: 172.28.0.12
+    extra_hosts:
+      - "hadoop-master:172.28.0.10"
+      - "hadoop-slave1:172.28.0.11"
+      - "hadoop-slave2:172.28.0.12"
+    ports:
+      - "8082:8081"
+
+networks:
+  hadoop-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

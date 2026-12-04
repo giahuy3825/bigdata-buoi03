@@ -1,0 +1,54 @@
+name: Hadoop-YARN-Spark Buoi 03 Lab (BT01-BT15)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  run-cluster-bt01-bt15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python Pillow for terminal screenshots
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install pillow
+
+      - name: Prepare results directory
+        run: |
+          mkdir -p results_cluster/logs results_cluster/screenshots
+          chmod -R 777 results_cluster
+          chmod +x cluster-hadoop/entrypoint.sh cluster-hadoop/run_all_on_host.sh BT15/check_cluster.sh
+
+      - name: Build and start 3-node Hadoop-YARN-Spark cluster
+        run: |
+          docker compose -f cluster-hadoop/docker-compose.yml up -d --build
+          sleep 5
+          docker ps
+
+      - name: Execute BT01 to BT15 on 3-node cluster and capture Web UIs
+        run: |
+          bash cluster-hadoop/run_all_on_host.sh
+
+      - name: Render terminal screenshots from real logs
+        run: |
+          python3 cluster-hadoop/render_terminal_screenshots.py
+          ls -lh results_cluster/screenshots/
+
+      - name: Upload cluster logs and screenshots artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hadoop-spark-buoi03-results
+          path: results_cluster/
+          retention-days: 14
+
+      - name: Tear down Docker cluster
+        if: always()
+        run: |
+          docker compose -f cluster-hadoop/docker-compose.yml down -v
