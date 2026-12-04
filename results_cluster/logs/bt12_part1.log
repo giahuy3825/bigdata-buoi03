@@ -1,0 +1,25 @@
+### Che do 1: --master yarn --deploy-mode client
+$ spark-submit --master yarn --deploy-mode client --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt
+Spark: 4
+and: 4
+Hadoop: 3
+Big: 2
+Data: 2
+YARN: 2
+cluster: 2
+data: 2
+distributed: 2
+on: 2
+Apache: 1
+DataNode: 1
+HDFS: 1
+MapReduce: 1
+NameNode: 1
+Standalone: 1
+Ubuntu: 1
+analytics: 1
+are: 1
+at: 1
+Client mode wall time: 25.52 s
+26/12/04 09:42:14 INFO SparkContext: Submitted application: PythonWordCount
+26/12/04 09:42:21 INFO YarnClientImpl: Submitted application application_1796377199370_0002

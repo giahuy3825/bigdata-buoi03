@@ -1,0 +1,24 @@
+$ cd ~/spark-3.5.3 && bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py file:///home/hadoopuser/spark-3.5.3/input.txt
+Spark: 4
+and: 4
+Hadoop: 3
+Big: 2
+Data: 2
+YARN: 2
+cluster: 2
+data: 2
+distributed: 2
+on: 2
+Apache: 1
+DataNode: 1
+HDFS: 1
+MapReduce: 1
+NameNode: 1
+Standalone: 1
+Ubuntu: 1
+analytics: 1
+are: 1
+at: 1
+
+$ curl -s http://hadoop-master:8080/json/ (summary)
+Spark Master URL: spark://172.28.0.10:7077 Alive Workers: 2 Completed Apps: ['PythonWordCount']

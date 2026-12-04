@@ -1,0 +1,22 @@
+### Truong hop 2: Doc file tu HDFS (hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt)
+$ bin/spark-submit --master spark://172.28.0.10:7077 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt
+Spark: 4
+and: 4
+Hadoop: 3
+Big: 2
+Data: 2
+YARN: 2
+cluster: 2
+data: 2
+distributed: 2
+on: 2
+Apache: 1
+DataNode: 1
+HDFS: 1
+MapReduce: 1
+NameNode: 1
+Standalone: 1
+Ubuntu: 1
+analytics: 1
+are: 1
+at: 1

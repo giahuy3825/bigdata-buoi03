@@ -1,0 +1,33 @@
+### Che do 2: --master yarn --deploy-mode cluster
+$ spark-submit --master yarn --deploy-mode cluster --driver-memory 512m --executor-memory 512m --executor-cores 1 --num-executors 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt
+26/12/04 09:42:44 INFO YarnClientImpl: Submitted application application_1796377199370_0003
+	 final status: UNDEFINED
+26/12/04 09:42:50 INFO Client: Application report for application_1796377199370_0003 (state: RUNNING)
+	 final status: UNDEFINED
+26/12/04 09:43:02 INFO Client: Application report for application_1796377199370_0003 (state: FINISHED)
+	 final status: SUCCEEDED
+Cluster mode wall time: 25.03 s
+Cluster Application ID: application_1796377199370_0003
+$ yarn logs -applicationId application_1796377199370_0003 (driver stdout excerpt):
+Spark: 4
+and: 4
+Hadoop: 3
+Big: 2
+Data: 2
+YARN: 2
+cluster: 2
+data: 2
+distributed: 2
+on: 2
+Apache: 1
+DataNode: 1
+HDFS: 1
+MapReduce: 1
+NameNode: 1
+
+$ yarn application -list -appStates ALL
+Total number of applications (application-types: [], states: [NEW, NEW_SAVING, SUBMITTED, ACCEPTED, RUNNING, FINISHED, FAILED, KILLED] and tags: []):3
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1796377199370_0003	        wordCount.py	               SPARK	hadoopuser	   default	          FINISHED	         SUCCEEDED	           100%	                                N/A
+application_1796377199370_0002	     PythonWordCount	               SPARK	hadoopuser	   default	          FINISHED	         SUCCEEDED	           100%	                                N/A
+application_1796377199370_0001	          word count	           MAPREDUCE	hadoopuser	   default	          FINISHED	         SUCCEEDED	           100%	http://hadoop-slave1:19888/jobhistory/job/job_1796377199370_0001

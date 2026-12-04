@@ -1,0 +1,111 @@
+### (c) Kiem tra trang thai sau khi dung DataNode slave2
+$ hdfs dfsadmin -report | grep -E 'Live datanodes|Dead datanodes|Name:|Decommission Status'
+Live datanodes (1):
+Name: 172.28.0.11:9866 (hadoop-slave1)
+Decommission Status : Normal
+Dead datanodes (1):
+Name: 172.28.0.12:9866 (hadoop-slave2)
+Decommission Status : Normal
+$ hdfs fsck /user/hadoopuser/bt13/test100m.txt -files -blocks -locations
+FSCK started by hadoopuser (auth:SIMPLE) from /172.28.0.10 for path /user/hadoopuser/bt13/test100m.txt at Fri Dec 04 09:44:26 GMT 2026
+
+/user/hadoopuser/bt13/test100m.txt 104857599 bytes, replicated: replication=2, 1 block(s):  Under replicated BP-621341326-172.28.0.10-1796377176565:blk_1073741855_1031. Target Replicas is 2 but found 1 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-621341326-172.28.0.10-1796377176565:blk_1073741855_1031 len=104857599 Live_repl=1  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	104857599 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 104857599 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	1 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		1 (50.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 04 09:44:26 GMT 2026 in 1 milliseconds
+
+
+The filesystem under path '/user/hadoopuser/bt13/test100m.txt' is HEALTHY
+
+### (d) Doc lai tep khi slave2 dang tat
+$ hdfs dfs -cat /user/hadoopuser/bt13/test100m.txt | head -n 5
+BigData_HDFS_FaultTolerance_Test_Line_0123456789
+BigData_HDFS_FaultTolerance_Test_Line_0123456789
+BigData_HDFS_FaultTolerance_Test_Line_0123456789
+BigData_HDFS_FaultTolerance_Test_Line_0123456789
+BigData_HDFS_FaultTolerance_Test_Line_0123456789
+
+### (e) Khoi dong lai DataNode tren hadoop-slave2 va kiem tra phuc hoi
+$ ssh hadoop-slave2 'hdfs --daemon start datanode'
+$ hdfs dfsadmin -report | grep -E 'Live datanodes|Dead datanodes'
+Live datanodes (2):
+$ hdfs fsck /user/hadoopuser/bt13/test100m.txt -files -blocks -locations
+FSCK started by hadoopuser (auth:SIMPLE) from /172.28.0.10 for path /user/hadoopuser/bt13/test100m.txt at Fri Dec 04 09:44:48 GMT 2026
+
+/user/hadoopuser/bt13/test100m.txt 104857599 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-621341326-172.28.0.10-1796377176565:blk_1073741855_1031 len=104857599 Live_repl=2  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK], DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	104857599 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 104857599 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 04 09:44:48 GMT 2026 in 1 milliseconds
+
+
+The filesystem under path '/user/hadoopuser/bt13/test100m.txt' is HEALTHY

@@ -1,0 +1,35 @@
+### Buoc 1: Dung Spark Worker tren slave1, slave2 va Spark Master tren master
+$ ssh hadoop-slave1 'pkill -f org.apache.spark.deploy.worker.Worker'
+$ ssh hadoop-slave2 'pkill -f org.apache.spark.deploy.worker.Worker'
+$ pkill -f org.apache.spark.deploy.master.Master
+
+### Buoc 2: Dung YARN
+$ stop-yarn.sh
+Stopping nodemanagers
+hadoop-slave2: WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-slave2: ERROR: Unable to kill 152
+hadoop-slave1: WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-slave1: ERROR: Unable to kill 150
+Stopping resourcemanager
+
+### Buoc 3: Dung HDFS
+$ stop-dfs.sh
+Stopping namenodes on [hadoop-master]
+hadoop-master: WARNING: namenode did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-master: ERROR: Unable to kill 179
+Stopping datanodes
+hadoop-slave1: WARNING: datanode did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-slave1: ERROR: Unable to kill 45
+hadoop-slave2: WARNING: datanode did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-slave2: ERROR: Unable to kill 1378
+Stopping secondary namenodes [hadoop-master]
+hadoop-master: WARNING: secondarynamenode did not stop gracefully after 5 seconds: Trying to kill with kill -9
+hadoop-master: ERROR: Unable to kill 369
+
+### Buoc 4: Xac nhan bang jps tren ca 3 may
+$ ssh hadoop-master jps
+4416 Jps
+$ ssh hadoop-slave1 jps
+1517 Jps
+$ ssh hadoop-slave2 jps
+1614 Jps

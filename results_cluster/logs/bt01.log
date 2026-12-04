@@ -1,0 +1,42 @@
+### Node: hadoop-master
+$ hostname
+hadoop-master
+$ ip -4 -o addr show eth0
+2: eth0    inet 172.28.0.10/16 brd 172.28.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+$ ping -c 3 hadoop-slave1
+--- hadoop-slave1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2077ms
+rtt min/avg/max/mdev = 0.046/0.051/0.054/0.003 ms
+$ ping -c 3 hadoop-slave2
+--- hadoop-slave2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2063ms
+rtt min/avg/max/mdev = 0.045/0.054/0.060/0.006 ms
+
+### Node: hadoop-slave1
+$ hostname
+hadoop-slave1
+$ ip -4 -o addr show eth0
+2: eth0    inet 172.28.0.11/16 brd 172.28.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+$ ping -c 3 hadoop-master
+--- hadoop-master ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2031ms
+rtt min/avg/max/mdev = 0.046/0.052/0.057/0.004 ms
+$ ping -c 3 hadoop-slave2
+--- hadoop-slave2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2063ms
+rtt min/avg/max/mdev = 0.057/0.062/0.072/0.007 ms
+
+### Node: hadoop-slave2
+$ hostname
+hadoop-slave2
+$ ip -4 -o addr show eth0
+2: eth0    inet 172.28.0.12/16 brd 172.28.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+$ ping -c 3 hadoop-master
+--- hadoop-master ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2027ms
+rtt min/avg/max/mdev = 0.047/0.053/0.063/0.006 ms
+$ ping -c 3 hadoop-slave1
+--- hadoop-slave1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2063ms
+rtt min/avg/max/mdev = 0.047/0.051/0.055/0.003 ms
+

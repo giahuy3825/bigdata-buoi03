@@ -1,0 +1,63 @@
+$ hdfs dfsadmin -report
+Configured Capacity: 309987344384 (288.70 GB)
+Present Capacity: 165915378404 (154.52 GB)
+DFS Remaining: 165915328512 (154.52 GB)
+DFS Used: 49892 (48.72 KB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 172.28.0.11:9866 (hadoop-slave1)
+Hostname: hadoop-slave1
+Decommission Status : Normal
+Configured Capacity: 154993672192 (144.35 GB)
+DFS Used: 24946 (24.36 KB)
+Non DFS Used: 72019205774 (67.07 GB)
+DFS Remaining: 82957664256 (77.26 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 53.52%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Dec 04 09:40:45 GMT 2026
+Last Block Report: Fri Dec 04 09:39:42 GMT 2026
+Num of Blocks: 1
+
+
+Name: 172.28.0.12:9866 (hadoop-slave2)
+Hostname: hadoop-slave2
+Decommission Status : Normal
+Configured Capacity: 154993672192 (144.35 GB)
+DFS Used: 24946 (24.36 KB)
+Non DFS Used: 72019205774 (67.07 GB)
+DFS Remaining: 82957664256 (77.26 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 53.52%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Dec 04 09:40:45 GMT 2026
+Last Block Report: Fri Dec 04 09:39:42 GMT 2026
+Num of Blocks: 1
+
+

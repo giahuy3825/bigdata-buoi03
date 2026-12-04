@@ -1,0 +1,102 @@
+$ hdfs dfs -put /tmp/test300m.txt /user/hadoopuser/bt14/test300m_default.txt
+$ hdfs fsck /user/hadoopuser/bt14/test300m_default.txt -files -blocks -locations
+FSCK started by hadoopuser (auth:SIMPLE) from /172.28.0.10 for path /user/hadoopuser/bt14/test300m_default.txt at Fri Dec 04 09:44:59 GMT 2026
+
+/user/hadoopuser/bt14/test300m_default.txt 314160000 bytes, replicated: replication=2, 3 block(s):  OK
+0. BP-621341326-172.28.0.10-1796377176565:blk_1073741866_1042 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK], DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+1. BP-621341326-172.28.0.10-1796377176565:blk_1073741867_1043 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK], DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+2. BP-621341326-172.28.0.10-1796377176565:blk_1073741868_1044 len=45724544 Live_repl=2  [DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK], DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	314160000 B
+ Total files:	1
+ Total blocks (validated):	3 (avg. block size 104720000 B)
+ Minimally replicated blocks:	3 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 04 09:44:59 GMT 2026 in 2 milliseconds
+
+
+The filesystem under path '/user/hadoopuser/bt14/test300m_default.txt' is HEALTHY
+
+### Giam he so sao luu xuong 1 bang setrep -w 1
+$ hdfs dfs -setrep -w 1 /user/hadoopuser/bt14/test300m_default.txt
+Replication 1 set: /user/hadoopuser/bt14/test300m_default.txt
+Waiting for /user/hadoopuser/bt14/test300m_default.txt ...
+WARNING: the waiting time may be long for DECREASING the number of replications.
+.. done
+$ hdfs fsck /user/hadoopuser/bt14/test300m_default.txt -files -blocks -locations
+FSCK started by hadoopuser (auth:SIMPLE) from /172.28.0.10 for path /user/hadoopuser/bt14/test300m_default.txt at Fri Dec 04 09:45:23 GMT 2026
+
+/user/hadoopuser/bt14/test300m_default.txt 314160000 bytes, replicated: replication=1, 3 block(s):  OK
+0. BP-621341326-172.28.0.10-1796377176565:blk_1073741866_1042 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+1. BP-621341326-172.28.0.10-1796377176565:blk_1073741867_1043 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[172.28.0.12:9866,DS-40037bfe-0d57-4b18-abea-35d1672f25a7,DISK]]
+2. BP-621341326-172.28.0.10-1796377176565:blk_1073741868_1044 len=45724544 Live_repl=1  [DatanodeInfoWithStorage[172.28.0.11:9866,DS-a0b1beeb-f2ae-486d-897b-7c291f308c73,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	314160000 B
+ Total files:	1
+ Total blocks (validated):	3 (avg. block size 104720000 B)
+ Minimally replicated blocks:	3 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 04 09:45:23 GMT 2026 in 1 milliseconds
+
+
+The filesystem under path '/user/hadoopuser/bt14/test300m_default.txt' is HEALTHY

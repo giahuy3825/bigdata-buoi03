@@ -1,0 +1,13 @@
+$ hdfs dfs -mkdir -p /user/hadoopuser/input
+$ hdfs dfs -put /home/hadoopuser/spark-3.5.3/input.txt /user/hadoopuser/input/
+$ hdfs dfs -ls /user/hadoopuser/input
+Found 1 items
+-rw-r--r--   2 hadoopuser supergroup        359 2026-12-04 09:40 /user/hadoopuser/input/input.txt
+$ hdfs dfs -cat /user/hadoopuser/input/input.txt
+Hadoop HDFS and YARN form the core of Big Data storage and resource management
+Apache Spark processes distributed data in memory at high speed
+Spark Standalone and Spark on YARN are two cluster deployment modes
+Hadoop NameNode manages metadata while DataNode stores distributed data blocks
+Big Data analytics with Hadoop Spark and MapReduce on Ubuntu cluster
+$ hdfs dfs -get /user/hadoopuser/input/input.txt ~/input_copy.txt && ls -l ~/input_copy.txt
+-rw-r--r-- 1 hadoopuser hadoopuser 359 Dec  4 09:40 /home/hadoopuser/input_copy.txt

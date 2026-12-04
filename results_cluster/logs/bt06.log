@@ -1,0 +1,53 @@
+$ yarn jar $HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.6.jar wordcount /user/hadoopuser/input /user/hadoopuser/out_mr
+2026-12-04 09:40:53,356 INFO impl.YarnClientImpl: Submitted application application_1796377199370_0001
+2026-12-04 09:40:59,482 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-04 09:41:04,531 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-04 09:41:08,549 INFO mapreduce.Job:  map 100% reduce 100%
+2026-12-04 09:41:08,555 INFO mapreduce.Job: Job job_1796377199370_0001 completed successfully
+	File System Counters
+	Map-Reduce Framework
+		Map input records=5
+		Reduce output records=41
+
+$ hdfs dfs -cat /user/hadoopuser/out_mr/part-r-00000
+Apache	1
+Big	2
+Data	2
+DataNode	1
+HDFS	1
+Hadoop	3
+MapReduce	1
+NameNode	1
+Spark	4
+Standalone	1
+Ubuntu	1
+YARN	2
+analytics	1
+and	4
+are	1
+at	1
+blocks	1
+cluster	2
+core	1
+data	2
+deployment	1
+distributed	2
+form	1
+high	1
+in	1
+management	1
+manages	1
+memory	1
+metadata	1
+modes	1
+of	1
+on	2
+processes	1
+resource	1
+speed	1
+storage	1
+stores	1
+the	1
+two	1
+while	1
+with	1

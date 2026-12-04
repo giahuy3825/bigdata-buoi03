@@ -1,0 +1,32 @@
+$ bin/spark-submit --master spark://172.28.0.10:7077 --executor-memory 512m --total-executor-cores 2 /home/hadoopuser/wordCount.py hdfs://hadoop-master:9000/user/hadoopuser/input/input.txt
+Spark: 4
+and: 4
+Hadoop: 3
+Big: 2
+Data: 2
+YARN: 2
+cluster: 2
+data: 2
+distributed: 2
+on: 2
+Apache: 1
+DataNode: 1
+HDFS: 1
+MapReduce: 1
+NameNode: 1
+Standalone: 1
+Ubuntu: 1
+analytics: 1
+are: 1
+at: 1
+Wall time: 11.15 s
+
+### Spark Master JSON (latest completed app):
+{
+  "id": "app-20261204094141-0002",
+  "name": "PythonWordCount",
+  "cores": 2,
+  "memoryperexecutor": 512,
+  "duration_ms": 7358,
+  "state": "FINISHED"
+}
